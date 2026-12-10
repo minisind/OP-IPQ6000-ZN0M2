@@ -67,9 +67,9 @@ jobs:
     outputs:
       cache_prefix: ${{steps.initialize-values.outputs.cache_prefix}}
       cache_key: ${{steps.clone-code.outputs.cache_key}}
-  
+
   steps:
-  
+
     - name: Checkout Projects
       uses: actions/checkout@main
 
