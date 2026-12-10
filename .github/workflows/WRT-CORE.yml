@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
-#云编译公用核心
+# 云编译公用核心
 name: WRT-CORE
 
 on:
@@ -65,16 +65,16 @@ jobs:
     name: ${{inputs.WRT_SOURCE}}
     runs-on: ubuntu-latest
     outputs:
-      cache_prefix: ${{ steps.initialize-values.outputs.cache_prefix}}
+      cache_prefix: ${{steps.initialize-values.outputs.cache_prefix}}
       cache_key: ${{steps.clone-code.outputs.cache_key}}
   steps:
-     - name: Checkout Projects
-       uses: actions/checkout@main
+    - name: Checkout Projects
+      uses: actions/checkout@main
 
-     - name: Initialization Environment
-       env:
-         DEBIAN_FRONTEND: noninteractive
-       run: |
+    - name: Initialization Environment
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
          sudo apt-get -yqq purge firefox
          sudo apt-get -yqq update
          sudo apt-get -yqq full-upgrade
@@ -97,9 +97,9 @@ jobs:
          sudo chown $USER:$USER /mnt/build_wrt
          sudo ln -s /mnt/build_wrt $GITHUB_WORKSPACE/wrt
 
-     - name: Initialization Values
-       id: initialize-values
-       run: |
+    - name: Initialization Values
+      id: initialize-values
+      run: |
          WRT_TARGET=$(grep -m 1 -oP '^CONFIG_TARGET_\K[^=_]+(?=\=y)' "./Config/$WRT_CONFIG.txt")
          WRT_SUBTARGET=$(grep -m 1 -oP "^CONFIG_TARGET_${WRT_TARGET}_\K[^=_]+(?=\=y)" "./Config/$WRT_CONFIG.txt")
          WRT_CACHE_SOURCE=${WRT_SOURCE//\//-}
@@ -122,9 +122,9 @@ jobs:
          } >> "$GITHUB_ENV"
          echo "cache_prefix=$WRT_CACHE_PREFIX" >> "$GITHUB_OUTPUT"
 
-     - name: Clone Code
-       id: clone-code
-       run: |
+    - name: Clone Code
+      id: clone-code
+      run: |
           git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
 
           cd ./wrt/
@@ -139,15 +139,15 @@ jobs:
             sed -i '/.cn\//d; /tencent/d; /aliyun/d' "$PROJECT_MIRRORS_FILE"
           fi
 
-     - name: Check Scripts
-       run: |
+    - name: Check Scripts
+      run: |
          find ./ -maxdepth 3 -type f -iregex ".*\(txt\|sh\)$" -exec dos2unix {} \; -exec chmod +x {} \;
 
-     - name: Restore Build Cache
-       id: cache-restore
-       if: ${{ !inputs.WRT_TEST }}
-       uses: actions/cache/restore@main
-       with:
+    - name: Restore Build Cache
+      id: cache-restore
+      if: ${{ !inputs.WRT_TEST }}
+      uses: actions/cache/restore@main
+      with:
           key: ${{env.WRT_CACHE_KEY}}
           restore-keys: ${{env.WRT_CACHE_PREFIX}}-
           path: |
@@ -155,9 +155,9 @@ jobs:
             ./wrt/staging_dir/host*
             ./wrt/staging_dir/tool*
 
-     - name: Prepare Restored Build Cache
-       if: ${{ !inputs.WRT_TEST && steps.cache-restore.outputs.cache-matched-key != '' }}
-       run: |
+    - name: Prepare Restored Build Cache
+      if: ${{ !inputs.WRT_TEST && steps.cache-restore.outputs.cache-matched-key != '' }}
+      run: |
          find "./wrt/staging_dir" -type d -name "stamp" -not -path "*target*" | while read -r DIR; do
             find "$DIR" -type f -exec touch {} +
           done
@@ -165,23 +165,23 @@ jobs:
           echo "1" > ./wrt/tmp/.build
           echo "restored build cache: ${{steps.cache-restore.outputs.cache-matched-key}}"
 
-     - name: Update Feeds
-       run: |
+    - name: Update Feeds
+      run: |
          cd ./wrt/
 
          ./scripts/feeds update -a
          ./scripts/feeds install -a
 
-     - name: Custom Packages
-       run: |
+    - name: Custom Packages
+      run: |
          cd ./wrt/
 
          $GITHUB_WORKSPACE/Scripts/Packages.sh
          $GITHUB_WORKSPACE/Scripts/Handles.sh
          $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
 
-     - name: Custom Settings
-       run: |
+    - name: Custom Settings
+      run: |
          cd ./wrt/
 
          if [[ "${WRT_CONFIG,,}" == *"test"* ]]; then
@@ -195,16 +195,16 @@ jobs:
 
          make defconfig -j$(nproc) && make clean -j$(nproc)
 
-     - name: Prepare Rust Toolchain
-       if: ${{ !inputs.WRT_TEST }}
-       run: |
+    - name: Prepare Rust Toolchain
+      if: ${{ !inputs.WRT_TEST }}
+      run: |
          cd ./wrt/
 
          $GITHUB_WORKSPACE/.github/scripts/prepare-rust.sh
 
-     - name: Download Packages
-       if: ${{ !inputs.WRT_TEST }}
-       run: |
+    - name: Download Packages
+      if: ${{ !inputs.WRT_TEST }}
+      run: |
          cd ./wrt/
 
          make download -j$(nproc)
@@ -218,9 +218,9 @@ jobs:
 #          make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
 #            make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
 
-     - name: Compile Firmware
-       if: ${{ !inputs.WRT_TEST }}
-       run: |
+    - name: Compile Firmware
+      if: ${{ !inputs.WRT_TEST }}
+      run: |
          cd ./wrt/
          mkdir -p $GITHUB_WORKSPACE/build-reports
          LOG_DIR="$GITHUB_WORKSPACE/build-reports"
@@ -248,35 +248,35 @@ jobs:
            }
          fi
 
-     - name: Collect Build Reports
-       if: ${{ !inputs.WRT_TEST && always() }}
-       continue-on-error: true
-       run: |
+    - name: Collect Build Reports
+      if: ${{ !inputs.WRT_TEST && always() }}
+      continue-on-error: true
+      run: |
          cd ./wrt/
 
          $GITHUB_WORKSPACE/.github/scripts/collect-build-reports.sh
 
-     - name: Upload Build Reports
-       if: ${{ !inputs.WRT_TEST && always() }}
-       continue-on-error: true
-       uses: actions/upload-artifact@v7
-       with:
+    - name: Upload Build Reports
+      if: ${{ !inputs.WRT_TEST && always() }}
+      continue-on-error: true
+      uses: actions/upload-artifact@v7
+      with:
          name: build-reports-${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{github.run_attempt}}
          path: ./build-reports/
          retention-days: 7
 
-     - name: Save Build Cache
-       if: ${{ !inputs.WRT_TEST && success() && steps.cache-restore.outputs.cache-hit != 'true' }}
-       uses: actions/cache/save@main
-       with:
+    - name: Save Build Cache
+      if: ${{ !inputs.WRT_TEST && success() && steps.cache-restore.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@main
+      with:
          key: ${{env.WRT_CACHE_KEY}}
          path: |
            ./wrt/.ccache
            ./wrt/staging_dir/host*
            ./wrt/staging_dir/tool*
 
-     - name: Machine Information
-       run: |
+    - name: Machine Information
+      run: |
          cd ./wrt/
 
          echo "======================="
@@ -287,8 +287,8 @@ jobs:
          du -h --max-depth=1
          echo "======================="
 
-     - name: Package Firmware
-       run: |
+    - name: Package Firmware
+      run: |
          cd ./wrt/ && mkdir ./upload/
 
          cp -f ./.config ./upload/Config-"$WRT_CONFIG"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE".txt
@@ -311,9 +311,9 @@ jobs:
            make clean -j$(nproc)
          fi
 
-     - name: Release Firmware
-       uses: softprops/action-gh-release@master
-       with:
+    - name: Release Firmware
+      uses: softprops/action-gh-release@master
+      with:
          tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
          files: ./wrt/upload/*.*
          body: |
