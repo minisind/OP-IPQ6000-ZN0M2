@@ -205,6 +205,11 @@ jobs:
           
       - name: Debug libdeflate download
         run: |
+
+          cd /mnt/build_wrt
+          git status -s scripts/projectsmirrors.json || true
+          sed -n '1,30p' scripts/projectsmirrors.json
+
           cd /mnt/build_wrt
           rm -rf dl/libdeflate*
           /mnt/build_wrt/scripts/download.pl "/mnt/build_wrt/dl" "libdeflate-1.25.tar.gz" "fed5cd22f00f30cc4c2e5329f94e2b8a901df9fa45ee255cb70e2b0b42344477" "" "https://github.com/ebiggers/libdeflate/releases/download/v1.25" || true
