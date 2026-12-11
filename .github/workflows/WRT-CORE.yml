@@ -207,7 +207,7 @@ jobs:
         if: ${{ !inputs.WRT_TEST }}
         run: |
           cd ./wrt/
-          
+          rm -rf build_dir/host/libdeflate* staging_dir/host/stamp/*libdeflate*
           make tools/libdeflate/compile -j1 V=sc
           
           make download -j$(nproc)
