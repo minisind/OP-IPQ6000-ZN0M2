@@ -207,7 +207,9 @@ jobs:
         if: ${{ !inputs.WRT_TEST }}
         run: |
           cd ./wrt/
-
+          
+          make tools/libdeflate/compile -j1 V=sc
+          
           make download -j$(nproc)
 
       - name: Compile Firmware
