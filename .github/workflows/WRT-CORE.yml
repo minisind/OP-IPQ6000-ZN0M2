@@ -213,6 +213,16 @@ jobs:
       - name: Compile Firmware
         if: ${{ !inputs.WRT_TEST }}
         run: |
+
+          set -o pipefail
+          cd /mnt/build_wrt
+
+          LOG_DIR="/mnt/build_wrt/logs"
+          mkdir -p "$LOG_DIR"
+
+          # 清理 libdeflate 历史编译产物与 stamp，避免脏缓存干扰
+          make tools/libdeflate/clean || true
+          rm -rf build_dir/host/libdeflate* staging_dir/host/stamp/*libdeflate*
           cd ./wrt/
           mkdir -p $GITHUB_WORKSPACE/build-reports
           LOG_DIR="$GITHUB_WORKSPACE/build-reports"
