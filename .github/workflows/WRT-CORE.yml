@@ -76,6 +76,8 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
+          printf '#!/bin/sh\nexit 101\n' | sudo tee /usr/sbin/policy-rc.d >/dev/null  #
+          sudo chmod +x /usr/sbin/policy-rc.d     # 
           sudo apt-get -yqq purge firefox
           sudo apt-get -yqq update
           sudo apt-get -yqq full-upgrade
